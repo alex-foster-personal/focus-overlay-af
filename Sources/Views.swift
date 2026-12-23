@@ -231,16 +231,47 @@ final class DetailView: NSView {
 
 enum Preview {
     /// Draws a view offscreen and returns it as a bitmap. No window is created.
-    static func bitmap(of view: NSView) throws -> NSBitmapImageRep {
-        guard let representation = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+    static func bitmap(of view: NSView, scale: Int? = nil) throws -> NSBitmapImageRep {
+        let size = view.bounds.size
+        let scaled = scale.flatMap {
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width) * $0, pixelsHigh: Int(size.height) * $0,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        }
+        scaled?.size = size
+        guard let representation = scaled ?? view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             throw OverlayError.message("could not allocate the preview bitmap")
         }
         view.cacheDisplay(in: view.bounds, to: representation)
         return representation
     }
 
-    static func write(_ view: NSView, to url: URL) throws {
-        guard let png = try bitmap(of: view).representation(using: .png, properties: [:]) else {
+    /// Draws the line and the panel with made-up tasks, at three times their size. Never asks Things 3.
+    static func writeDemo(to folder: URL) throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let tasks = [
+            FocusTask(id: "demo1", title: "Finish the recipe-site search page",
+                      notes: "Typing an ingredient should find every recipe that uses it.\nThen try it on a phone.",
+                      tagNames: "recipe-site"),
+            FocusTask(id: "demo2", title: "Pick photos for the album cover",
+                      notes: "Three wide ones, no people.", tagNames: "photo-album"),
+            FocusTask(id: "demo3", title: "Water the plants", notes: "The fern needs less than the others."),
+        ]
+        let promoted = [tasks[1], tasks[0], tasks[2]]
+        for (name, order, hot) in [("before", tasks, nil), ("hover", tasks, 1), ("after", promoted, nil)] as [(String, [FocusTask], Int?)] {
+            let line = FocusView(frame: NSRect(x: 0, y: 0, width: CFG.width, height: CFG.height))
+            line.result = FocusResult(status: .ok, tasks: order)
+            try write(line, to: folder.appendingPathComponent("line-\(name).png"), scale: 3)
+            let panel = DetailView(frame: .zero)
+            panel.frame = NSRect(origin: .zero, size: panel.apply(tasks: order))
+            panel.hotIndex = hot
+            try write(panel, to: folder.appendingPathComponent("panel-\(name).png"), scale: 3)
+        }
+    }
+
+    static func write(_ view: NSView, to url: URL, scale: Int? = nil) throws {
+        guard let png = try bitmap(of: view, scale: scale).representation(using: .png, properties: [:]) else {
             throw OverlayError.message("could not encode the preview as PNG")
         }
         try png.write(to: url, options: .atomic)

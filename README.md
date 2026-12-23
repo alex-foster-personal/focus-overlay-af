@@ -5,7 +5,7 @@ It is for people who plan their day in Things 3 and want the current task in vie
 
 Started Mon 10 Aug 2026 as a private tool. This public copy was cleaned up and published, with a fresh history, on Wed 23 Dec 2026.
 
-![The detail panel, drawn with made-up tasks](docs/detail-panel.png)
+![The top task floats as one line under the menu bar; pointing at it opens a panel with the next two tasks, and clicking one of them moves it to the top](docs/demo.gif)
 
 ## Requirements
 
@@ -39,6 +39,8 @@ The line appears at the top centre of the main screen, just under the menu bar.
 | Hold ctrl and click the line | Opens the top task in Things 3 |
 | Click anywhere else on the line or panel | The click goes to whatever is underneath |
 
+![The detail panel, drawn with made-up tasks](docs/detail-panel.png)
+
 The same actions and a few more are available from a terminal:
 
 ```bash
@@ -57,11 +59,12 @@ FO="$HOME/Applications/Focus Overlay.app/Contents/MacOS/FocusOverlay"
 "$FO" --promote-task 1       # same as clicking the left side task (2 is the right one)
 "$FO" --render-preview /tmp/line.png          # draw the line to a file
 "$FO" --render-detail-preview /tmp/panel.png  # draw the panel to a file, notes included
+"$FO" --render-demo /tmp/demo                 # draw both with made-up tasks, without asking Things 3
 "$FO" --quit                 # stop until the next login or --on
 "$FO" --help
 ```
 
-`--task` and the two `--render` commands ask Things 3 from your terminal, so macOS may ask you to give your terminal the same permissions.
+`--task`, `--render-preview` and `--render-detail-preview` ask Things 3 from your terminal, so macOS may ask you to give your terminal the same permissions.
 
 Settings live in `~/Library/Application Support/focus-overlay-af/config.json`:
 
@@ -96,6 +99,8 @@ Settings live in `~/Library/Application Support/focus-overlay-af/config.json`:
 ```
 
 It builds the app and runs offline checks with made-up data: parsing, settings, placement, panel layout, offscreen drawing and command line errors. It does not install anything, contact Things 3 or put a window on screen. CI runs the same script.
+
+The picture at the top is made from `--render-demo` drawings, with a drawn stand-in for the desktop and the editor.
 
 ## Uninstall
 

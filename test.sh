@@ -29,6 +29,12 @@ grep -q '"x":100' "$FOCUS_OVERLAY_STATE_DIR/config.json" || fail "--move did not
 [[ "$("$BIN" --enabled)" == off ]] || fail "moving must not change the switch"
 echo "[PASS] settings commands"
 
+"$BIN" --render-demo "$WORK/demo"
+for name in line-before line-after panel-before panel-hover panel-after; do
+  [[ -s "$WORK/demo/$name.png" ]] || fail "--render-demo wrote no $name.png"
+done
+echo "[PASS] drawings with made-up tasks"
+
 if "$BIN" --state >/dev/null 2>"$WORK/err"; then fail "--state should fail with nothing running"; fi
 grep -q "is the overlay running" "$WORK/err" || fail "--state error is not explicit"
 if "$BIN" --nonsense >/dev/null 2>"$WORK/err"; then fail "an unknown command should fail"; fi

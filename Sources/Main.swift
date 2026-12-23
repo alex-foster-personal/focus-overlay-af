@@ -15,6 +15,7 @@ enum CLI {
       --promote-task <1|2>        move a side task to the top of Today (writes to Things 3)
       --render-preview <png>      draw the line for the current task to a file
       --render-detail-preview <png>  draw the detail panel to a file
+      --render-demo <folder>      draw both with made-up tasks, without asking Things 3
       --quit                      stop the running overlay
       --self-test                 run the offline tests
     """
@@ -79,6 +80,10 @@ enum CLI {
             view.frame = NSRect(origin: .zero, size: view.apply(tasks: result.tasks))
             try Preview.write(view, to: URL(fileURLWithPath: values[0]))
             print("\(result.tasks.count) tasks drawn")
+        case "--render-demo":
+            try expect(1)
+            _ = NSApplication.shared
+            try Preview.writeDemo(to: URL(fileURLWithPath: values[0]))
         case "--quit":
             try expect(0)
             try quit()
